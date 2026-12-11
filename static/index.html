@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MHUEHEHE — Multimedia Downloader</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="card">
+    <header class="head">
+      <div>
+        <h1>MHUEHEHE</h1>
+        <p class="subtitle">Unduh video/audio (yt-dlp) atau galeri gambar (gallery-dl) — satu URL.</p>
+      </div>
+      <button id="theme" class="ghost" type="button" aria-label="Ganti tema" title="Ganti tema">☀️</button>
+    </header>
+
+    <form id="dl-form">
+      <input id="url" type="url" placeholder="https://..." required autocomplete="off" spellcheck="false">
+      <select id="format" aria-label="Format">
+        <option value="mp4">MP4 (video)</option>
+        <option value="mp3">MP3 (audio)</option>
+      </select>
+      <button type="submit" id="btn">
+        <span class="spinner" hidden></span>
+        <span id="btn-label">Download</span>
+      </button>
+    </form>
+
+    <div id="error" class="error" hidden></div>
+
+    <section id="status" hidden>
+      <div class="meta">
+        <span id="state">Menunggu…</span>
+        <span id="pct">0%</span>
+      </div>
+      <div class="bar"><div id="fill"></div></div>
+      <div class="meta small">
+        <span id="speed"></span>
+        <span id="images" hidden></span>
+        <span id="eta"></span>
+      </div>
+
+      <div id="info" class="info" hidden>
+        <img id="thumb" alt="" hidden>
+        <div>
+          <div id="title" class="title"></div>
+          <div id="duration" class="small"></div>
+        </div>
+      </div>
+
+      <a id="save" class="save" hidden href="#">Simpan ke perangkat</a>
+    </section>
+  </main>
+
+  <section class="card hist" aria-label="Riwayat unduhan">
+    <h2>Riwayat Unduhan</h2>
+    <ul id="history-list" class="hist-list">
+      <li class="empty">Memuat…</li>
+    </ul>
+  </section>
+
+  <footer>
+    Gunakan hanya untuk konten yang Anda miliki haknya atau berlisensi bebas.
+    Layanan ini tidak mendukung bypass DRM, login berbayar, atau konten privat.
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

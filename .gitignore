@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.env
+history.db
+downloads/*
+!downloads/.gitkeep
