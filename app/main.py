@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .routers import download, files, health, history, progress
+from .routers import download, files, health, history, info, progress
 from .services.queue import worker
 from .utils.cleanup import cleanup_loop
 
@@ -33,6 +33,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="MHUEHEHE", version="0.1", lifespan=lifespan)
 
 app.include_router(download.router)
+app.include_router(info.router)
 app.include_router(progress.router)
 app.include_router(files.router)
 app.include_router(health.router)

@@ -1,16 +1,14 @@
-"""Runner gallery-dl via subprocess, output ke folder per-job lalu di-zip."""
+"""Runner gallery-dl via subprocess, output ke folder per-job (tanpa zip)."""
 import logging
 import shutil
 import subprocess
 import sys
 import threading
 import time
-import zipfile
 from pathlib import Path
 
 from ..config import DOWNLOAD_DIR, MAX_FILE_SIZE_MB
 from ..models.job import Job
-from ..utils.security import sanitize_filename
 
 log = logging.getLogger("mhuehehe.gallery")
 
@@ -37,7 +35,7 @@ def _list_files(job_dir: Path) -> list[Path]:
     )
 
 
-def run(job: Job, publish) -> Path:
+def run(job: Job, publish) -> list[Path]:
     exe = find_gallery_dl()
     if not exe:
         raise RuntimeError("gallery-dl tidak ditemukan di sistem")
@@ -94,11 +92,6 @@ def run(job: Job, publish) -> Path:
 
     job.meta = {"images": len(files)}
     publish("progress", {"percent": 100.0, "speed": "", "eta": "", "images": len(files)})
-
-    # Struktur ZIP = path relatif terhadap folder job (subfolder situs ikut terjaga)
-    zip_path = job_dir / sanitize_filename(f"gallery-{job.id[:8]}.zip")
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for f in files:
-            zf.write(f, f.relative_to(job_dir).as_posix())
-    log.info("job=%s gallery-dl selesai images=%d zip=%s", job.id, len(files), zip_path.name)
-    return zip_path
+    # Tanpa zip: tiap gambar disajikan sendiri via /api/file/{job_id}?i=N
+    log.info("job=%s gallery-dl selesai images=%d", job.id, len(files))
+    return files

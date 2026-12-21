@@ -1,71 +1,289 @@
-<!doctype html>
-<html lang="id" data-theme="dark">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MHUEHEHE — Multimedia Downloader</title>
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MHUEHEHE — Minimalis Terang</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'paper': '#F8F7F4',
+            'card': '#FFFFFF',
+            'subtle': '#F1EFEA',
+            'border-line': '#E2DFD7',
+            'ink': '#18181B',
+            'ink-muted': '#52504B',
+            'accent': '#C2410C',
+            'accent-hover': '#9A3412',
+            'on-accent': '#FFFFFF',
+            'teal-badge': '#0F766E',
+          },
+          fontFamily: {
+            'display': ['Space Grotesk', 'sans-serif'],
+            'body': ['Inter', 'sans-serif'],
+            'mono': ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .bg-dot-grid {
+      background-image: radial-gradient(#E2DFD7 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(8px) rotate(-2.5deg); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+    @keyframes eqBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .animate-float-slow { animation: floatSlow 6s ease-in-out infinite; }
+    .animate-float-reverse { animation: floatReverse 7s ease-in-out infinite; }
+    .animate-spin-slow { animation: spinSlow 24s linear infinite; }
+    .animate-fade-up { animation: fadeUp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .animate-fade-up-d1 { animation: fadeUp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
+    .animate-fade-up-d2 { animation: fadeUp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.16s both; }
+    .animate-fade-up-d3 { animation: fadeUp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.24s both; }
+    .animate-shimmer { animation: shimmer 2s infinite linear; }
+    .eq-bar-1 { animation: eqBar 0.8s ease-in-out infinite; transform-origin: bottom; }
+    .eq-bar-2 { animation: eqBar 0.6s ease-in-out 0.15s infinite; transform-origin: bottom; }
+    .eq-bar-3 { animation: eqBar 0.9s ease-in-out 0.3s infinite; transform-origin: bottom; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+
+    /* ID selector menang atas class .flex saat kartu disembunyikan (class hidden) */
+    #active-download-card.hidden { display: none !important; }
+    /* atribut hidden menang atas class display Tailwind (flex/inline-flex dsb) */
+    [hidden] { display: none !important; }
+
+    /* ---- tema gelap (darkMode: 'class' → class `dark` di body) ---- */
+    body.dark { background-color: #18181B; color: #E4E4E7; }
+    body.dark .bg-paper { background-color: #18181B !important; }
+    body.dark .bg-card { background-color: #232326 !important; }
+    body.dark .bg-subtle,
+    body.dark .bg-subtle\/80 { background-color: #2E2E33 !important; }
+    body.dark .text-ink { color: #E4E4E7 !important; }
+    body.dark .text-ink-muted { color: #A1A1AA !important; }
+    body.dark .bg-ink { background-color: #E4E4E7 !important; color: #18181B !important; }
+    body.dark .border-border-line,
+    body.dark .border-border-line\/90,
+    body.dark .border-border-line\/60,
+    body.dark .divide-border-line > * + * { border-color: #3A3A3F !important; }
+    body.dark .bg-dot-grid { background-image: radial-gradient(#2A2A2E 1px, transparent 1px); }
+    body.dark .hover\:bg-subtle:hover { background-color: #2E2E33 !important; }
+    body.dark .hover\:bg-ink:hover { background-color: #E4E4E7 !important; color: #18181B !important; }
+    body.dark .shadow-md.shadow-ink\/5,
+    body.dark .hover\:shadow-md { box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  </style>
 </head>
-<body>
-  <main class="card">
-    <header class="head">
-      <div>
-        <h1>MHUEHEHE</h1>
-        <p class="subtitle">Unduh video/audio (yt-dlp) atau galeri gambar (gallery-dl) — satu URL.</p>
+<body class="bg-paper bg-dot-grid text-ink font-body antialiased overflow-x-hidden">
+  <div class="min-h-[1024px] flex flex-col relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Decorative Floating Editorial Ornaments (non-interactive) -->
+    <div aria-hidden="true" class="pointer-events-none hidden lg:block fixed inset-0 overflow-hidden z-0">
+      <!-- Top-right orbiting geometric ring -->
+      <div class="absolute -top-16 -right-16 w-72 h-72 rounded-full border border-dashed border-border-line/90 animate-spin-slow flex items-center justify-center">
+        <div class="w-48 h-48 rounded-full border border-border-line/60"></div>
       </div>
-      <button id="theme" class="ghost" type="button" aria-label="Ganti tema" title="Ganti tema">☀️</button>
-    </header>
-
-    <form id="dl-form">
-      <input id="url" type="url" placeholder="https://..." required autocomplete="off" spellcheck="false">
-      <select id="format" aria-label="Format">
-        <option value="mp4">MP4 (video)</option>
-        <option value="mp3">MP3 (audio)</option>
-      </select>
-      <button type="submit" id="btn">
-        <span class="spinner" hidden></span>
-        <span id="btn-label">Download</span>
-      </button>
-    </form>
-
-    <div id="error" class="error" hidden></div>
-
-    <section id="status" hidden>
-      <div class="meta">
-        <span id="state">Menunggu…</span>
-        <span id="pct">0%</span>
-      </div>
-      <div class="bar"><div id="fill"></div></div>
-      <div class="meta small">
-        <span id="speed"></span>
-        <span id="images" hidden></span>
-        <span id="eta"></span>
-      </div>
-
-      <div id="info" class="info" hidden>
-        <img id="thumb" alt="" hidden>
-        <div>
-          <div id="title" class="title"></div>
-          <div id="duration" class="small"></div>
+      <!-- Floating MP4 sticker card (left) -->
+      <div class="absolute top-36 left-10 xl:left-16 bg-card/95 border border-border-line rounded-2xl px-3.5 py-2.5 shadow-sm flex items-center gap-2.5 animate-float-slow">
+        <span class="w-7 h-7 rounded-lg bg-accent/10 text-accent flex items-center justify-center">
+          <span class="material-symbols-outlined text-base">movie</span>
+        </span>
+        <div class="leading-tight">
+          <p class="text-xs font-semibold text-ink">4K HDR</p>
+          <p class="text-[11px] font-mono text-ink-muted">yt-dlp</p>
         </div>
       </div>
+      <!-- Floating Gallery sticker card (right) -->
+      <div class="absolute top-44 right-10 xl:right-16 bg-card/95 border border-border-line rounded-2xl px-3.5 py-2.5 shadow-sm flex items-center gap-2.5 animate-float-reverse">
+        <span class="w-7 h-7 rounded-lg bg-teal-badge/10 text-teal-badge flex items-center justify-center">
+          <span class="material-symbols-outlined text-base">collections</span>
+        </span>
+        <div class="leading-tight">
+          <p class="text-xs font-semibold text-ink">Multi gambar</p>
+          <p class="text-[11px] font-mono text-ink-muted">gallery-dl</p>
+        </div>
+      </div>
+    </div>
 
-      <a id="save" class="save" hidden href="#">Simpan ke perangkat</a>
-    </section>
-  </main>
+    <!-- Minimal Editorial Header -->
+    <header class="relative z-10 max-w-4xl w-full mx-auto px-6 pt-8 pb-4 flex items-center justify-between animate-fade-up">
+      <div class="flex items-center gap-2.5 group">
+        <span class="w-9 h-9 rounded-full bg-ink text-white flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-105">
+          <span class="material-symbols-outlined text-base">south</span>
+        </span>
+        <span class="font-display font-bold text-xl tracking-tight">MHUEHEHE</span>
+      </div>
+      <div class="flex items-center gap-4 text-xs font-medium text-ink-muted">
+        <a href="#riwayat" class="hover:text-ink transition-colors no-underline">Riwayat</a>
+        <a href="#platform" class="hover:text-ink transition-colors no-underline">Platform</a>
+        <button type="button" id="theme-toggle" class="px-3 py-1.5 rounded-full bg-card border border-border-line text-ink hover:bg-subtle hover:-translate-y-0.5 flex items-center gap-1.5 transition-all">
+          <span class="material-symbols-outlined text-sm">dark_mode</span>
+          <span>Gelap</span>
+        </button>
+      </div>
+    </header>
 
-  <section class="card hist" aria-label="Riwayat unduhan">
-    <h2>Riwayat Unduhan</h2>
-    <ul id="history-list" class="hist-list">
-      <li class="empty">Memuat…</li>
-    </ul>
-  </section>
+    <!-- Main Centered Editorial Flow -->
+    <main class="relative z-10 flex-1 max-w-4xl w-full mx-auto px-6 py-10 flex flex-col gap-12">
+      <!-- Hero Command Bar -->
+      <section class="flex flex-col gap-6">
+        <div class="flex flex-col gap-3 animate-fade-up-d1">
+          <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-card border border-border-line text-xs font-medium text-ink shadow-sm">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-badge opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-teal-badge"></span>
+            </span>
+            <span>Semua mesin unduhan aktif · Tanpa iklan</span>
+          </div>
+          <h1 class="font-display font-bold text-4xl sm:text-5xl tracking-tight text-ink text-balance leading-tight">
+            Simpan media dari mana saja, <span class="text-accent">tanpa ribet.</span>
+          </h1>
+          <p class="text-base text-ink-muted max-w-xl text-pretty">
+            Satu baris perintah untuk mengunduh video via yt-dlp atau kumpulan gambar resolusi penuh via gallery-dl.
+          </p>
+        </div>
 
-  <footer>
-    Gunakan hanya untuk konten yang Anda miliki haknya atau berlisensi bebas.
-    Layanan ini tidak mendukung bypass DRM, login berbayar, atau konten privat.
-  </footer>
+        <!-- Clean Pill-Style Input Card -->
+        <div class="bg-card border border-border-line rounded-3xl p-3 shadow-md shadow-ink/5 flex flex-col gap-3 animate-fade-up-d2 transition-shadow hover:shadow-lg hover:shadow-ink/5">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div class="flex-1 flex items-center gap-3 px-4 py-2">
+              <span class="material-symbols-outlined text-ink-muted text-xl">link</span>
+              <input id="url-input" type="url" value="" placeholder="Tempel tautan URL di sini..." autocomplete="off" spellcheck="false" class="w-full border-0 bg-transparent p-0 text-sm font-mono text-ink focus:ring-0 placeholder:text-ink-muted/60">
+              <span id="platform-badge" class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium text-teal-badge bg-teal-badge/10 px-2.5 py-1 rounded-full shrink-0 transition-transform duration-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-teal-badge"></span>
+                <span>Instagram terdeteksi</span>
+              </span>
+            </div>
+            <button type="button" id="download-btn" class="group px-6 py-3.5 rounded-2xl bg-accent hover:bg-accent-hover active:scale-[0.98] text-on-accent font-semibold text-sm flex items-center justify-center gap-2 transition-all shrink-0 shadow-sm">
+              <span>Unduh</span>
+              <span class="material-symbols-outlined text-lg transition-transform duration-200 group-hover:translate-y-0.5">arrow_downward</span>
+            </button>
+          </div>
+
+          <!-- Compact Format Row -->
+          <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2 bg-subtle/80 rounded-2xl">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="text-ink-muted font-medium">Format:</span>
+              <button type="button" data-format="mp4" onclick="selectFormat(this)" class="format-btn px-3 py-1 rounded-full bg-ink text-white font-medium transition-all">MP4 Terbaik</button>
+              <button type="button" data-format="mp3" onclick="selectFormat(this)" class="format-btn px-3 py-1 rounded-full bg-card border border-border-line text-ink-muted hover:text-ink hover:-translate-y-0.5 font-medium transition-all">MP3 Audio</button>
+              <button type="button" data-format="gallery" onclick="selectFormat(this)" class="format-btn px-3 py-1 rounded-full bg-card border border-border-line text-ink-muted hover:text-ink hover:-translate-y-0.5 font-medium transition-all">Galeri Asli</button>
+            </div>
+            <span class="text-xs text-ink-muted font-mono">Batas: 1 URL per proses</span>
+          </div>
+        </div>
+
+        <!-- Pesan error di bawah input -->
+        <div id="error" class="px-4 py-3 rounded-2xl bg-accent/10 border border-accent/30 text-accent text-sm font-medium" hidden></div>
+
+        <!-- Detail info URL (diisi otomatis saat URL ditempel/diketik) -->
+        <div id="url-detail" class="bg-card border border-border-line rounded-2xl p-4 flex gap-4 items-start shadow-sm" hidden>
+          <img id="detail-thumb" alt="" hidden class="w-28 h-16 rounded-lg object-cover bg-subtle shrink-0">
+          <div class="min-w-0 flex-1">
+            <div id="detail-head" class="flex flex-wrap items-center gap-2 mb-1.5 text-[11px] font-semibold" hidden>
+              <span id="detail-type" class="px-2 py-0.5 rounded-full bg-accent/10 text-accent">MP4</span>
+              <span id="detail-platform" class="px-2 py-0.5 rounded-full bg-teal-badge/10 text-teal-badge">—</span>
+              <span id="detail-quality" class="px-2 py-0.5 rounded-full bg-subtle text-ink-muted"></span>
+              <span id="detail-size" class="px-2 py-0.5 rounded-full bg-subtle text-ink-muted font-mono"></span>
+            </div>
+            <p id="detail-title" class="text-sm font-semibold text-ink truncate">—</p>
+            <p id="detail-uploader" class="text-xs text-ink-muted truncate"></p>
+            <p id="detail-stats" class="mt-1 text-xs font-mono text-ink-muted truncate"></p>
+          </div>
+        </div>
+
+        <!-- Platform Pills -->
+        <div id="platform" class="flex flex-wrap items-center gap-2 text-xs text-ink-muted animate-fade-up-d3">
+          <span class="mr-1">Kompatibel dengan:</span>
+          <button type="button" onclick="fillSample(&#39;https://www.youtube.com/watch?v=dQw4w9WgXcQ&#39;, &#39;YouTube terdeteksi&#39;)" class="px-3 py-1 rounded-full bg-card border border-border-line text-ink font-medium hover:border-accent hover:-translate-y-0.5 transition-all cursor-pointer">YouTube</button>
+          <button type="button" onclick="fillSample(&#39;https://www.tiktok.com/@creator/video/739102&#39;, &#39;TikTok terdeteksi&#39;)" class="px-3 py-1 rounded-full bg-card border border-border-line text-ink font-medium hover:border-accent hover:-translate-y-0.5 transition-all cursor-pointer">TikTok</button>
+          <button type="button" onclick="fillSample(&#39;https://www.instagram.com/p/C8x9kL2vR/&#39;, &#39;Instagram terdeteksi&#39;)" class="px-3 py-1 rounded-full bg-card border border-border-line text-ink font-medium hover:border-accent hover:-translate-y-0.5 transition-all cursor-pointer">Instagram</button>
+          <button type="button" onclick="fillSample(&#39;https://x.com/design/status/1829301&#39;, &#39;X terdeteksi&#39;)" class="px-3 py-1 rounded-full bg-card border border-border-line text-ink font-medium hover:border-accent hover:-translate-y-0.5 transition-all cursor-pointer">X</button>
+          <button type="button" onclick="fillSample(&#39;https://www.reddit.com/r/wallpaper/comments/abc&#39;, &#39;Reddit terdeteksi&#39;)" class="px-3 py-1 rounded-full bg-card border border-border-line text-ink font-medium hover:border-accent hover:-translate-y-0.5 transition-all cursor-pointer">Reddit</button>
+          <button type="button" onclick="fillSample(&#39;https://www.pixiv.net/artworks/9841203&#39;, &#39;Pixiv terdeteksi&#39;)" class="px-3 py-1 rounded-full bg-card border border-border-line text-ink font-medium hover:border-accent hover:-translate-y-0.5 transition-all cursor-pointer">Pixiv</button>
+        </div>
+      </section>
+
+      <!-- Two-Column Split: Active Progress + Recent History -->
+      <section id="riwayat" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start animate-fade-up-d3">
+        <!-- Active Download Status (Left 5 cols) -->
+        <div id="active-download-card" class="hidden md:col-span-5 bg-card border border-border-line rounded-2xl p-5 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="flex items-end gap-0.5 h-3.5" aria-hidden="true">
+                <span class="w-1 h-full bg-accent rounded-full eq-bar-1"></span>
+                <span class="w-1 h-full bg-accent rounded-full eq-bar-2"></span>
+                <span class="w-1 h-full bg-accent rounded-full eq-bar-3"></span>
+              </div>
+              <h2 class="font-display font-semibold text-sm uppercase tracking-wider text-ink-muted">Sedang Diproses</h2>
+            </div>
+            <span id="progress-percent" class="text-xs font-mono text-accent font-medium tabular-nums">0%</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <img id="progress-thumb" alt="" hidden class="w-16 h-11 rounded-lg object-cover shrink-0">
+            <div class="min-w-0 flex-1">
+              <p id="progress-title" class="text-sm font-semibold text-ink truncate">Menunggu…</p>
+              <p id="progress-stats" class="text-xs text-ink-muted font-mono tabular-nums"></p>
+            </div>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-subtle overflow-hidden relative">
+            <div id="progress-bar" class="h-full bg-accent rounded-full relative overflow-hidden" style="width: 0%">
+              <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shimmer"></div>
+            </div>
+          </div>
+          <a id="save-btn" href="#" hidden class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-ink text-white text-xs font-semibold hover:bg-accent transition-all no-underline">
+            <span class="material-symbols-outlined text-base">download</span>
+            <span id="save-label">Simpan ke perangkat</span>
+          </a>
+        </div>
+
+        <!-- Recent History List (Right 7 cols) -->
+        <div class="md:col-span-7 bg-card border border-border-line rounded-2xl p-5 flex flex-col gap-4 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-semibold text-sm uppercase tracking-wider text-ink-muted">Riwayat Terbaru</h2>
+            <button type="button" id="history-clear" class="text-xs text-ink-muted hover:text-accent font-medium transition-colors cursor-pointer">Hapus semua</button>
+          </div>
+
+          <div id="history-list" class="flex flex-col divide-y divide-border-line">
+            <!-- diisi oleh loadHistory() -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="relative z-10 max-w-4xl w-full mx-auto px-6 py-6 text-center text-xs text-ink-muted">
+      Gunakan hanya untuk konten yang Anda miliki haknya atau berlisensi bebas. Tidak mendukung bypass DRM atau konten privat.
+    </footer>
+  </div>
 
   <script src="/static/app.js"></script>
 </body>

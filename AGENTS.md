@@ -21,19 +21,22 @@ app/
 ├── config.py               # baca .env manual → DOWNLOAD_DIR, TTL, MAX_SIZE, RATE_LIMIT, SSE_IDLE_TIMEOUT
 ├── routers/
 │   ├── download.py         # POST /api/download (rate limit per IP → validasi → antrekan)
+│   ├── info.py             # POST /api/info → preview detail (rate limit terpisah, tanpa unduh)
 │   ├── progress.py         # GET /api/progress/{job_id} → SSE
-│   ├── files.py            # GET /api/file/{job_id} → FileResponse
-│   ├── history.py          # GET /api/history → 10 unduhan terakhir
+│   ├── files.py            # GET /api/file/{job_id}?i=N → file (galeri: index per gambar)
+│   ├── history.py          # GET /api/history → 10 terakhir; DELETE → hapus semua
 │   └── health.py           # GET /api/health
 ├── services/
 │   ├── detector.py         # URL → "video" | "gallery" (default "video"; v.redd.it → video)
 │   ├── ytdlp_runner.py     # library yt_dlp + progress_hook + extract_info (meta) di thread
-│   ├── gallery_runner.py   # subprocess gallery-dl (Popen + poll jumlah file) → zip
-│   ├── history.py          # riwayat SQLite (add_record / list_recent, stdlib sqlite3)
+│   ├── gallery_runner.py   # subprocess gallery-dl (Popen + poll jumlah file) → daftar gambar (tanpa zip)
+│   ├── metadata.py         # fetch_info: yt-dlp extract_info / gallery-dl -J → metadata preview
+│   ├── history.py          # riwayat SQLite (add_record / list_recent / clear_all, stdlib sqlite3)
 │   └── queue.py            # JOB_QUEUE, JOBS, EVENTS, worker loop, publish event
-├── models/job.py           # dataclass Job (field: meta dict)
+├── models/job.py           # dataclass Job (field: files list[Path], meta dict)
 └── utils/
     ├── security.py         # validate_url (anti-SSRF), sanitize_filename
+    ├── ratelimit.py        # rate_limit(key, limit) — dipakai router download & info
     └── cleanup.py          # hapus file/job lewat TTL (loop tiap 60 detik)
 static/                     # index.html, app.js, style.css (vanilla JS, tanpa build step)
 downloads/                  # file sementara per job (folder = job_id), gitignored
@@ -42,13 +45,16 @@ downloads/                  # file sementara per job (folder = job_id), gitignor
 ## Alur data
 
 1. `POST /api/download` → rate limit → `validate_url` → `detect` → `create_job` → `JOB_QUEUE.put` → `202 {job_id}`.
-2. `worker()` (task di lifespan) ambil job → `asyncio.to_thread(runner, job, publisher)`.
-3. Runner memanggil `publish(event, data)`; dari thread aman lewat `loop.call_soon_threadsafe`.
-4. Event masuk `EVENTS[job_id]` (buffer max 1000, terlama dibuang) → dibaca SSE.
-5. Selesai → `job.path` diatur → event `done` (dengan `meta`) → file di `/api/file/{job_id}`.
+2. `POST /api/info` → rate limit terpisah (30/menit) → `validate_url` → `asyncio.to_thread(fetch_info)`
+   → metadata preview tanpa mengunduh (yt-dlp `extract_info(download=False)` / gallery-dl `-J --dump-json`).
+3. `worker()` (task di lifespan) ambil job → `asyncio.to_thread(runner, job, publisher)`.
+4. Runner memanggil `publish(event, data)`; dari thread aman lewat `loop.call_soon_threadsafe`.
+5. Event masuk `EVENTS[job_id]` (buffer max 1000, terlama dibuang) → dibaca SSE.
+6. Selesai → `job.files` diatur (video: 1 Path; galeri: banyak Path) → event `done` (dengan `files` + `meta`)
+   → file di `/api/file/{job_id}?i=N`.
    Job `done` juga dicatat ke SQLite `history.db` (judul, URL, tipe, waktu) — gagal mencatat
    riwayat hanya jadi warning, tidak menggagalkan job.
-6. `cleanup_loop()` hapus folder job + record setelah `FILE_TTL_SECONDS`.
+7. `cleanup_loop()` hapus folder job + record setelah `FILE_TTL_SECONDS`.
 
 ## Skema event SSE
 
@@ -57,7 +63,7 @@ Format per baris: `event: <nama>\ndata: <json>\n\n`.
 | Event | Data |
 |-------|------|
 | `progress` | `percent`, `speed`, `eta`, `status?` — untuk galeri juga `images` (jumlah file terunduh; `percent` tetap 0 karena total tak diketahui, jadi `images` yang dilaporkan) |
-| `done` | `file_url`, `filename`, `meta` — meta video: `{title, duration (detik), thumbnail}`; meta galeri: `{images}` |
+| `done` | `file_url`, `files` (`["/api/file/{id}?i=N", ...]`), `filename`, `meta` — meta video: `{title, duration (detik), thumbnail}`; meta galeri: `{images}` |
 | `error` | `message` (Bahasa Indonesia) |
 
 Timeout tanpa aktivitas: `SSE_IDLE_TIMEOUT` (300 detik) → kirim `error` lalu tutup stream.
@@ -71,7 +77,7 @@ Timeout tanpa aktivitas: `SSE_IDLE_TIMEOUT` (300 detik) → kirim `error` lalu t
   pesan **key=value** contoh `job=<id> status=done file=<nama>`. Logger per modul: `mhuehehe.*`.
 - Metadata hasil unduhan ditulis ke `job.meta` oleh runner, dibawa event `done` oleh queue.
 - Batas ukuran dicek 3 lapis: hook yt-dlp (hentikan unduhan), poll loop gallery-dl (kill subprocess), dan worker (cek akhir).
-- UI: tema dark/light via `data-theme` di `<html>` + `localStorage.theme`; jangan hardcode warna di luar CSS variable.
+- UI: tema dark/light via class `dark` di `<body>` (darkMode: 'class') + `localStorage.theme`; jangan hardcode warna di luar CSS variable.
 - Tambah dependency hanya dengan alasan kuat; daftar `requirements.txt` final untuk fase ini.
 - Jangan pernah menambah bypass DRM / login / konten privat.
 - Nama file output selalu lewat `sanitize_filename`.
@@ -85,4 +91,4 @@ uvicorn app.main:app   # lalu uji: POST /api/download → GET /api/progress/{id}
 
 Uji manual berguna: URL YouTube (MP4 & MP3), URL galeri `https://imgur.com/21yMxCS`
 (harus muncul `images` di progress + `meta.images` di done), URL `http://127.0.0.1/x` (harus 400),
-dan 11 POST cepat (harus 429 pada ke-11).
+11 POST cepat (harus 429 pada ke-11), dan `POST /api/info` (harus balas metadata tanpa file baru).

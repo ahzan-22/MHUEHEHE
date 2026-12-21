@@ -61,7 +61,13 @@ def run(job: Job, publish) -> Path:
             {"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "192"}
         ]
     else:
-        opts["format"] = "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b"
+        # h264 (avc1) diprioritaskan: Windows/QuickTime tidak punya dekoder AV1/VP9.
+        #shortcut: resolusi terbatas sampai yang tersedia avc1 (biasanya 1080p) — upgrade: re-encode AV1→h264 kalau butuh 4K
+        opts["format"] = (
+            "bv*[vcodec^=avc1]+ba[ext=m4a]/"
+            "bv*[ext=mp4][vcodec^=avc1]+ba/"
+            "b[ext=mp4]/b"
+        )
         opts["merge_output_format"] = "mp4"
 
     with yt_dlp.YoutubeDL(opts) as ydl:

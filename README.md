@@ -3,7 +3,7 @@
 Web app untuk mengunduh media dari satu input URL:
 
 - **yt-dlp** → video & audio (MP4 / MP3 192 kbps)
-- **gallery-dl** → galeri gambar (Reddit, Imgur, Pixiv, DeviantArt, Pinterest, Flickr, dll.) → satu file ZIP
+- **gallery-dl** → galeri gambar (Reddit, Imgur, Pixiv, DeviantArt, Pinterest, Flickr, dll.) → gambar satu per satu (tanpa ZIP)
 
 Progres berjalan di background (antrean `asyncio.Queue`) dan disiarkan real-time lewat **SSE**.
 
@@ -12,12 +12,13 @@ Progres berjalan di background (antrean `asyncio.Queue`) dan disiarkan real-time
 | Fitur | Keterangan |
 |-------|-----------|
 | Deteksi tipe URL | Klasifikasi domain → `video` (yt-dlp) atau `gallery` (gallery-dl); `v.redd.it` tetap video |
+| Preview detail | Saat URL ditempel: judul, akun/kanal, durasi, kualitas, jumlah gambar, estimasi ukuran, thumbnail — tanpa mengunduh |
 | Pilihan format | MP4 (video merge) atau MP3 (audio-only, 192 kbps) |
 | Progres real-time | SSE: persen, speed, ETA, dan jumlah gambar untuk galeri |
 | Metadata | Judul, durasi, thumbnail (video) dan jumlah gambar (galeri) di event `done` |
-| Galeri → ZIP | Struktur folder situs terjaga di dalam ZIP |
+| Galeri → gambar langsung | Tiap gambar diunduh sendiri (`?i=N`), tidak dibungkus ZIP |
 | Antrean in-memory | Worker serial, error satu job tidak mematikan server |
-| Rate limit | 10 request/menit per IP (429 saat lewat) |
+| Rate limit | Unduh 10 request/menit, info 30/menit per IP (429 saat lewat) |
 | Batas ukuran | Job dihentikan bila melebihi `MAX_FILE_SIZE_MB` (default 500 MB) |
 | TTL cleanup | File & job dihapus otomatis setelah `FILE_TTL_SECONDS` (default 15 menit) |
 | Riwayat | 10 unduhan terakhir tersimpan di SQLite (`history.db`) dan tampil di bawah UI |
@@ -50,9 +51,11 @@ copy .env.example .env
 | Method | Endpoint | Deskripsi |
 |--------|----------|-----------|
 | POST | `/api/download` | Body `{"url": "...", "format": "mp4"\|"mp3"}` → `202 {job_id, status, type}` |
+| POST | `/api/info` | Body `{"url": "..."}` → metadata preview (judul, akun, durasi, estimasi ukuran, thumbnail) tanpa mengunduh |
 | GET | `/api/progress/{job_id}` | SSE: event `progress`, `done`, `error` (timeout 5 menit) |
-| GET | `/api/file/{job_id}` | Unduh hasil (ZIP untuk galeri) |
+| GET | `/api/file/{job_id}?i=N` | Unduh hasil (video: `i=0`/tanpa `i`; galeri: `i` per gambar, tanpa ZIP) |
 | GET | `/api/history` | 10 unduhan terakhir (SQLite: judul, tanggal, tipe, URL) |
+| DELETE | `/api/history` | Hapus seluruh riwayat → `{"deleted": N}` |
 | GET | `/api/health` | Cek FFmpeg, yt-dlp, gallery-dl |
 
 Contoh event SSE:
@@ -65,7 +68,8 @@ event: progress
 data: {"percent": 0.0, "speed": "", "eta": "", "images": 3}   ← galeri
 
 event: done
-data: {"file_url": "/api/file/{id}", "filename": "video.mp4",
+data: {"file_url": "/api/file/{id}", "files": ["/api/file/{id}?i=0"],
+       "filename": "video.mp4",
        "meta": {"title": "Judul", "duration": 19, "thumbnail": "https://..."}}
 ```
 

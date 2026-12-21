@@ -24,7 +24,12 @@ async def progress(job_id: str) -> StreamingResponse:
 
     async def stream():
         if job.status == "done":
-            yield _sse("done", {"file_url": f"/api/file/{job.id}", "filename": job.filename})
+            yield _sse("done", {
+                "file_url": f"/api/file/{job.id}",
+                "files": [f"/api/file/{job.id}?i={n}" for n in range(len(job.files))],
+                "filename": job.filename,
+                "meta": job.meta,
+            })
             return
         if job.status == "error":
             yield _sse("error", {"message": job.error})

@@ -7,7 +7,6 @@ from ..models.job import Job
 from ..utils.security import sanitize_filename
 from . import gallery_runner, ytdlp_runner
 from .history import add_record
-
 log = logging.getLogger("mhuehehe.queue")
 
 JOB_QUEUE: asyncio.Queue[Job] = asyncio.Queue()
@@ -63,17 +62,26 @@ async def _process(job: Job) -> None:
     runner = ytdlp_runner.run if job.type == "video" else gallery_runner.run
     try:
         # Engine blocking dijalankan di thread agar event loop tetap responsif
-        path = await asyncio.to_thread(runner, job, _thread_publisher(loop, job.id))
-        if path.stat().st_size > MAX_FILE_SIZE_MB * 1024 * 1024:
-            path.unlink(missing_ok=True)
+        result = await asyncio.to_thread(runner, job, _thread_publisher(loop, job.id))
+        # video → Path tunggal; galeri → daftar Path (tanpa zip)
+        files = result if isinstance(result, list) else [result]
+        total = sum(f.stat().st_size for f in files)
+        if total > MAX_FILE_SIZE_MB * 1024 * 1024:
+            for f in files:
+                f.unlink(missing_ok=True)
             raise RuntimeError(f"Ukuran file melebihi batas {MAX_FILE_SIZE_MB} MB")
-        job.path = path
-        job.filename = sanitize_filename(path.name)
+        job.files = files
+        # nama untuk riwayat: video = judul file, galeri = jumlah gambar
+        job.filename = (
+            f"Galeri ({len(files)} gambar)" if job.type == "gallery"
+            else sanitize_filename(files[0].name)
+        )
         job.percent = 100.0
         job.status = "done"
-        log.info("job=%s status=done file=%s", job.id, job.filename)
+        log.info("job=%s status=done files=%d", job.id, len(files))
         publish(job.id, "done", {
             "file_url": f"/api/file/{job.id}",
+            "files": [f"/api/file/{job.id}?i={n}" for n in range(len(files))],
             "filename": job.filename,
             "meta": job.meta,
         })

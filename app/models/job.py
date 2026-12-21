@@ -18,7 +18,7 @@ class Job:
     speed: str = ""
     eta: str = ""
     filename: str = ""
-    path: Path | None = None
+    files: list[Path] = field(default_factory=list)  # hasil akhir: 1 file (video) atau banyak (galeri)
     error: str = ""
     meta: dict = field(default_factory=dict)  # title/duration/thumbnail (video) atau images (galeri)
     created_at: float = field(default_factory=time.time)

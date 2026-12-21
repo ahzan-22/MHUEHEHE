@@ -44,3 +44,11 @@ def list_recent(limit: int = 10) -> list[dict]:
             (limit,),
         ).fetchall()
     return [dict(zip(_COLUMNS, row)) for row in rows]
+
+
+def clear_all() -> int:
+    """Buang seluruh riwayat. Mengembalikan jumlah baris yang terhapus."""
+    with closing(_connect()) as conn:
+        cur = conn.execute("DELETE FROM history")
+        conn.commit()
+        return cur.rowcount
