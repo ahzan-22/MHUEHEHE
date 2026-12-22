@@ -1,7 +1,7 @@
 """Runner yt-dlp memakai library (bukan subprocess), dengan progress_hook."""
 from pathlib import Path
 
-from ..config import DOWNLOAD_DIR, MAX_FILE_SIZE_MB
+from ..config import DOWNLOAD_DIR, MAX_FILE_SIZE_MB, YTDLP_COOKIES_FILE
 from ..models.job import Job
 
 
@@ -54,6 +54,8 @@ def run(job: Job, publish) -> Path:
         "quiet": True,
         "no_warnings": True,
     }
+    if YTDLP_COOKIES_FILE:
+        opts["cookiefile"] = str(YTDLP_COOKIES_FILE)
     if job.format == "mp3":
         # = CLI: -f bestaudio/best -x --audio-format mp3 --audio-quality 192
         opts["format"] = "bestaudio/best"

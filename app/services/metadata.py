@@ -2,6 +2,7 @@
 import json
 import subprocess
 
+from ..config import YTDLP_COOKIES_FILE
 from .gallery_runner import find_gallery_dl
 
 _MP3_BITRATE = 192_000  # bit/s — sama dengan preferredquality di ytdlp_runner
@@ -28,6 +29,8 @@ def _video_info(url: str) -> dict:
         "skip_download": True,
         "socket_timeout": 15,
     }
+    if YTDLP_COOKIES_FILE:
+        opts["cookiefile"] = str(YTDLP_COOKIES_FILE)
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=False)
     if isinstance(info, dict) and info.get("_type") in ("playlist", "multi_video"):

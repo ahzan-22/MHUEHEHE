@@ -25,4 +25,11 @@ MAX_FILE_SIZE_MB = _int("MAX_FILE_SIZE_MB", 500)
 RATE_LIMIT_PER_MIN = _int("RATE_LIMIT_PER_MIN", 10)
 SSE_IDLE_TIMEOUT = 300  # 5 menit tanpa aktivitas → tutup stream SSE
 
+# Opsional: file cookies Netscape. YouTube menandai IP server sebagai bot
+# ("Sign in to confirm you're not a bot") — tanpa cookies, unduhan YouTube gagal
+# di hosting cloud. Default = lokasi secret file Render; bisa dioverride lewat env.
+# File tidak ada (mis. di lokal) → None → perilaku lama tanpa cookies.
+_cookies = Path(os.environ.get("YTDLP_COOKIES_FILE", "/etc/secrets/youtube-cookies.txt"))
+YTDLP_COOKIES_FILE = _cookies if _cookies.is_file() else None
+
 DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
