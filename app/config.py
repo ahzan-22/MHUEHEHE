@@ -27,9 +27,19 @@ SSE_IDLE_TIMEOUT = 300  # 5 menit tanpa aktivitas → tutup stream SSE
 
 # Opsional: file cookies Netscape. YouTube menandai IP server sebagai bot
 # ("Sign in to confirm you're not a bot") — tanpa cookies, unduhan YouTube gagal
-# di hosting cloud. Default = lokasi secret file Render; bisa dioverride lewat env.
-# File tidak ada (mis. di lokal) → None → perilaku lama tanpa cookies.
+# di hosting cloud. File tidak ada (mis. di lokal) → None → perilaku lama tanpa cookies.
 _cookies = Path(os.environ.get("YTDLP_COOKIES_FILE", "/etc/secrets/youtube-cookies.txt"))
-YTDLP_COOKIES_FILE = _cookies if _cookies.is_file() else None
 
 DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+# /etc/secrets di Render hanya-baca, tapi yt-dlp MENULIS BALIK file cookies saat
+# selesai (Errno 30 Read-only file system) → salin dulu ke lokasi yang bisa ditulis.
+# Gagal salin dibiarkan None supaya tetap jalan tanpa cookies.
+YTDLP_COOKIES_FILE = None
+if _cookies.is_file():
+    _writable = DOWNLOAD_DIR / "youtube-cookies.txt"
+    try:
+        _writable.write_bytes(_cookies.read_bytes())
+        YTDLP_COOKIES_FILE = _writable
+    except OSError:
+        pass
