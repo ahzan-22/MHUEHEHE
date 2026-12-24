@@ -5,9 +5,24 @@ import sys
 
 from fastapi import APIRouter
 
+from ..config import YTDLP_COOKIES_FILE
 from ..services.gallery_runner import find_gallery_dl
 
 router = APIRouter()
+
+
+def _cookie_rows() -> int:
+    """Jumlah baris cookie di file (bukan isinya) — untuk tahu cookies terbaca atau tidak."""
+    if not YTDLP_COOKIES_FILE:
+        return 0
+    try:
+        return sum(
+            1
+            for line in YTDLP_COOKIES_FILE.read_text(encoding="utf-8", errors="replace").splitlines()
+            if line and not line.startswith("#") and len(line.split("\t")) == 7
+        )
+    except OSError:
+        return -1  # file ada tapi tidak terbaca
 
 
 @router.get("/api/health")
@@ -19,4 +34,5 @@ async def health() -> dict:
         "ffmpeg": shutil.which("ffmpeg") is not None,
         "yt_dlp": importlib.util.find_spec("yt_dlp") is not None,
         "gallery_dl": find_gallery_dl() is not None,
+        "cookies": _cookie_rows(),
     }
