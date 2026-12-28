@@ -53,6 +53,8 @@ def run(job: Job, publish) -> Path:
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
+        # n-sig butuh JS runtime; default hanya deno (tidak terpasang) → node ikut diaktifkan
+        "js_runtimes": {"deno": {}, "node": {}},
     }
     if YTDLP_COOKIES_FILE:
         opts["cookiefile"] = str(YTDLP_COOKIES_FILE)

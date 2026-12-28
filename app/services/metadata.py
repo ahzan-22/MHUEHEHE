@@ -28,6 +28,7 @@ def _video_info(url: str) -> dict:
         "noplaylist": True,
         "skip_download": True,
         "socket_timeout": 15,
+        "js_runtimes": {"deno": {}, "node": {}},  # sama dengan ytdlp_runner
     }
     if YTDLP_COOKIES_FILE:
         opts["cookiefile"] = str(YTDLP_COOKIES_FILE)

@@ -32,6 +32,7 @@ async def health() -> dict:
         "status": "ok",
         "python": sys.version.split()[0],
         "ffmpeg": shutil.which("ffmpeg") is not None,
+        "node": shutil.which("node") is not None,  # JS runtime yt-dlp (n-sig)
         "yt_dlp": importlib.util.find_spec("yt_dlp") is not None,
         "gallery_dl": find_gallery_dl() is not None,
         "cookies": _cookie_rows(),
