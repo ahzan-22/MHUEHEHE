@@ -11,7 +11,15 @@ uvicorn app.main:app --reload     # buka http://localhost:8000
 python -m compileall app          # cek syntax cepat
 ```
 
-Prasyarat sistem: Python 3.11+, FFmpeg di PATH.
+Prasyarat sistem: Python 3.11+, FFmpeg di PATH, Node.js di PATH (JS runtime yt-dlp — tanpa node, ekstraksi YouTube gagal `No video formats found`; yt-dlp-ejs ada di requirements).
+
+## YouTube & cookies
+
+YouTube butuh cookies login (akun bersama untuk semua pengunjung) yang disimpan sebagai Render Secret File
+`/etc/secrets/youtube-cookies.txt` (di-copy ke `DOWNLOAD_DIR` karena path secrets read-only, tapi yt-dlp menulis balik file cookies).
+Cek jumlah baris via `GET /api/health` → field `cookies`.
+Kalau YouTube balas `Sign in to confirm you're not a bot` padahal `cookies > 0` → cookies sudah mati/dirotasi Google:
+login ulang di Firefox (tutup total setelahnya), export cookies.txt (ekstensi, filter youtube/google saja), tempel ke Render Secret File → Save and deploy.
 
 ## Struktur
 
