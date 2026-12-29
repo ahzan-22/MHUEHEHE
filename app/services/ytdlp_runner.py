@@ -58,6 +58,11 @@ def run(job: Job, publish) -> Path:
     }
     if YTDLP_COOKIES_FILE:
         opts["cookiefile"] = str(YTDLP_COOKIES_FILE)
+    if "instagram.com" in job.url.lower():
+        # Instagram 429 ke IP datacenter — tiru sidik jari TLS Chrome (curl_cffi)
+        from yt_dlp.networking.impersonate import ImpersonateTarget
+
+        opts["impersonate"] = ImpersonateTarget.from_str("chrome")
     if job.format == "mp3":
         # = CLI: -f bestaudio/best -x --audio-format mp3 --audio-quality 192
         opts["format"] = "bestaudio/best"

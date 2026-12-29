@@ -32,6 +32,10 @@ def _video_info(url: str) -> dict:
     }
     if YTDLP_COOKIES_FILE:
         opts["cookiefile"] = str(YTDLP_COOKIES_FILE)
+    if "instagram.com" in url.lower():
+        from yt_dlp.networking.impersonate import ImpersonateTarget
+
+        opts["impersonate"] = ImpersonateTarget.from_str("chrome")  # sama dengan ytdlp_runner
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=False)
     if isinstance(info, dict) and info.get("_type") in ("playlist", "multi_video"):
