@@ -43,3 +43,19 @@ if _cookies.is_file():
         YTDLP_COOKIES_FILE = _writable
     except OSError:
         pass
+
+# Reddit & Pixiv juga butuh login akun sendiri (Reddit memblokir API anonim,
+# Pixiv minta refresh-token OAuth). gallery-dl hanya MEMBACA kedua berkas ini
+# (tidak ada save di kode) → boleh langsung dari /etc/secrets tanpa disalin.
+REDDIT_COOKIES_FILE = None
+_reddit = Path(os.environ.get("REDDIT_COOKIES_FILE", "/etc/secrets/reddit-cookies.txt"))
+if _reddit.is_file():
+    REDDIT_COOKIES_FILE = _reddit
+
+PIXIV_REFRESH_TOKEN = None
+_pixiv = Path(os.environ.get("PIXIV_REFRESH_TOKEN_FILE", "/etc/secrets/pixiv-refresh-token.txt"))
+if _pixiv.is_file():
+    try:
+        PIXIV_REFRESH_TOKEN = _pixiv.read_text(encoding="utf-8").strip() or None
+    except OSError:
+        pass

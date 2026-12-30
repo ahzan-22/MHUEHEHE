@@ -21,6 +21,21 @@ Cek jumlah baris via `GET /api/health` → field `cookies`.
 Kalau YouTube balas `Sign in to confirm you're not a bot` padahal `cookies > 0` → cookies sudah mati/dirotasi Google:
 login ulang di Firefox (tutup total setelahnya), export cookies.txt (ekstensi, filter youtube/google saja), tempel ke Render Secret File → Save and deploy.
 
+## Reddit & Pixiv — butuh kredensial akun (Render Secret Files)
+
+Reddit memblokir API anonim ("You've been blocked by network security" / `Account authentication is required`)
+dari IP mana pun, dan Pixiv minta OAuth refresh-token — keduanya hanya jalan dengan kredensial akun sendiri:
+
+- **Reddit**: export cookies.txt dari Firefox (login reddit.com, ekstensi yang sama seperti YouTube)
+  → Render Secret File `reddit-cookies.txt`. gallery-dl menerima via `--cookies` (hanya MEMBACA, tidak ditulis balik).
+- **Pixiv**: jalankan `python -m gallery_dl oauth:pixiv` (buka browser → login → salin `code` dari
+  Network tab DevTools dalam 30 detik) → token `refresh-token` yang tercetak
+  → Render Secret File `pixiv-refresh-token.txt`. Diteruskan sebagai `-o extractor.pixiv.refresh-token=...`.
+
+Cek di `GET /api/health` → field `reddit_cookies` (jumlah baris) dan `pixiv_token` (bool).
+Argumen dibangun oleh `gallery_credentials(url)` di `services/gallery_runner.py` — selalu per-domain
+supaya cookie Reddit tidak bocor ke permintaan galeri lain. Tanpa kedua file, perilaku lama tanpa login.
+
 ## Struktur
 
 ```text

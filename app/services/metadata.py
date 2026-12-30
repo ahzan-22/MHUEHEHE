@@ -3,7 +3,7 @@ import json
 import subprocess
 
 from ..config import YTDLP_COOKIES_FILE
-from .gallery_runner import find_gallery_dl
+from .gallery_runner import find_gallery_dl, gallery_credentials
 
 _MP3_BITRATE = 192_000  # bit/s — sama dengan preferredquality di ytdlp_runner
 
@@ -111,7 +111,7 @@ def _gallery_info(url: str) -> dict:
     #shortcut: galeri ratusan gambar bisa lewat timeout 30 detik — upgrade: batasi jumlah atau naikkan timeout
     try:
         out = subprocess.run(
-            [exe, "-J", url],
+            [exe, "-J", *gallery_credentials(url), url],
             capture_output=True,
             text=True,
             encoding="utf-8",

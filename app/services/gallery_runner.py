@@ -7,7 +7,7 @@ import threading
 import time
 from pathlib import Path
 
-from ..config import DOWNLOAD_DIR, MAX_FILE_SIZE_MB
+from ..config import DOWNLOAD_DIR, MAX_FILE_SIZE_MB, PIXIV_REFRESH_TOKEN, REDDIT_COOKIES_FILE
 from ..models.job import Job
 
 log = logging.getLogger("mhuehehe.gallery")
@@ -35,6 +35,17 @@ def _list_files(job_dir: Path) -> list[Path]:
     )
 
 
+def gallery_credentials(url: str) -> list[str]:
+    """Argumen kredensial gallery-dl sesuai domain URL — cookie/token jangan bocor ke domain lain."""
+    u = url.lower()
+    args: list[str] = []
+    if REDDIT_COOKIES_FILE and ("reddit.com" in u or "redd.it" in u):
+        args += ["--cookies", str(REDDIT_COOKIES_FILE)]
+    if PIXIV_REFRESH_TOKEN and "pixiv.net" in u:
+        args += ["-o", f"extractor.pixiv.refresh-token={PIXIV_REFRESH_TOKEN}"]
+    return args
+
+
 def run(job: Job, publish) -> list[Path]:
     exe = find_gallery_dl()
     if not exe:
@@ -43,7 +54,7 @@ def run(job: Job, publish) -> list[Path]:
     job_dir.mkdir(parents=True, exist_ok=True)
     publish("progress", {"percent": 0.0, "speed": "", "eta": "", "images": 0})
 
-    cmd = [exe, "-o", f"base-directory={job_dir}", job.url]
+    cmd = [exe, "-o", f"base-directory={job_dir}", *gallery_credentials(job.url), job.url]
     log.info("job=%s engine=gallery-dl url=%s", job.id, job.url)
     proc = subprocess.Popen(
         cmd,
