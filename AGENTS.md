@@ -23,6 +23,9 @@ login ulang di Firefox (tutup total setelahnya), export cookies.txt (ekstensi, f
 
 ## Reddit & Pixiv — butuh kredensial akun (Render Secret Files)
 
+> **STATUS: dilewati** (keputusan user, Des 2026) — tanpa secret file, kode di bawah dormant/perilaku lama.
+> Reddit & Pixiv memang tidak diuji & tidak ditampilkan di UI. Aktifkan hanya bila user menyediakan kredensial.
+
 Reddit memblokir API anonim ("You've been blocked by network security" / `Account authentication is required`)
 dari IP mana pun, dan Pixiv minta OAuth refresh-token — keduanya hanya jalan dengan kredensial akun sendiri:
 
@@ -35,6 +38,16 @@ dari IP mana pun, dan Pixiv minta OAuth refresh-token — keduanya hanya jalan d
 Cek di `GET /api/health` → field `reddit_cookies` (jumlah baris) dan `pixiv_token` (bool).
 Argumen dibangun oleh `gallery_credentials(url)` di `services/gallery_runner.py` — selalu per-domain
 supaya cookie Reddit tidak bocor ke permintaan galeri lain. Tanpa kedua file, perilaku lama tanpa login.
+
+## Hasil uji platform di Render (Des 2026)
+
+- **Jalan penuh** (info + unduh + file): YouTube, Instagram, TikTok, X, Facebook, Pinterest (pin),
+  Tumblr, ArtStation, Imgur.
+- **Gagal karena pihak ketiga** (bukan kode kita, jangan diulang ujinya): Flickr & DeviantArt
+  (bug/rate-limit API gallery-dl), Reddit & Pixiv (dilewati, lihat seksi di atas).
+- **Tidak didukung extractor mana pun**: Threads, SnackVideo, Likee (extractor yt-dlp rusak).
+- Contoh URL kerja ada di tombol "Kompatibel dengan:" `static/index.html`.
+  Pin Pinterest lama cepat mati (`NotFoundError`) — pakai pin baru bila perlu.
 
 ## Struktur
 
